@@ -756,7 +756,7 @@
 
                     return `
                         <div class="slot relative h-12 sm:h-16 min-w-[3.5rem] sm:min-w-[4.5rem] rounded-xl border-[3px] sm:border-4 flex items-center justify-center transition-all cursor-pointer select-none shadow-lg ${bgClass} ${opacityClass}" data-index="${index}" tabindex="0" role="button" aria-label="Sílaba ${piece.text}">
-                            <span class="slot-piece text-2xl sm:text-3xl font-extrabold text-white lowercase" draggable="${(!state.isSuccess && !state.showCorrect && !state.isCooldown) ? 'true' : 'false'}">${piece.text}</span>
+                            <span class="slot-piece text-2xl sm:text-3xl font-extrabold text-white uppercase" draggable="${(!state.isSuccess && !state.showCorrect && !state.isCooldown) ? 'true' : 'false'}">${piece.text}</span>
                             <div class="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5 pointer-events-none" aria-hidden="true">${dots}</div>
                         </div>
                     `;
@@ -786,7 +786,7 @@
                         const dots = Array.from({length: AUDIO_LIMIT}).map((_, i) => `<div class="audio-dot w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full transition-colors ${i < (AUDIO_LIMIT - playCount) ? 'bg-orange-400' : 'bg-gray-200'}"></div>`).join('');
                         return `
                             <div class="bank-piece relative h-10 sm:h-12 px-4 sm:px-5 bg-white border-2 border-orange-200 shadow-sm rounded-xl flex items-center justify-center transition-all select-none ${state.isCooldown ? 'opacity-60 cursor-not-allowed' : 'cursor-grab active:cursor-grabbing hover:border-orange-400 hover:shadow-md hover:-translate-y-1'}" data-id="${piece.id}" draggable="${!state.isCooldown ? 'true' : 'false'}" tabindex="0" role="button" aria-label="Sílaba disponível ${piece.text}">
-                                <span class="text-xl sm:text-2xl font-bold text-orange-600 lowercase pointer-events-none">${piece.text}</span>
+                                <span class="text-xl sm:text-2xl font-bold text-orange-600 uppercase pointer-events-none">${piece.text}</span>
                                 <div class="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5 pointer-events-none" aria-hidden="true">${dots}</div>
                             </div>
                         `;
