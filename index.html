@@ -44,10 +44,15 @@
             </div>
         </div>
 
-        <!-- Identificação do Usuário Persistente -->
-        <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border-2 border-gray-200 shadow-sm w-full sm:w-auto transition-all">
-            <i data-lucide="user" class="w-5 h-5 text-indigo-500 shrink-0"></i>
-            <input type="text" id="global-player-name" placeholder="Digite seu nome..." aria-label="Nome do jogador" class="bg-transparent font-bold text-gray-700 outline-none w-full sm:w-44 text-sm sm:text-base" oninput="savePlayerProfile()">
+        <!-- Identificação do Usuário Opcional + Seletor de Avatares -->
+        <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+            <div class="flex items-center gap-1 bg-white px-2 py-1.5 rounded-2xl border-2 border-gray-200 shadow-sm" role="group" aria-label="Escolha seu avatar">
+                <div id="avatar-selector" class="flex items-center gap-1"></div>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border-2 border-gray-200 shadow-sm w-full sm:w-auto transition-all">
+                <i data-lucide="user" class="w-5 h-5 text-indigo-500 shrink-0"></i>
+                <input type="text" id="global-player-name" placeholder="Seu nome (opcional)..." aria-label="Nome do jogador (opcional)" class="bg-transparent font-bold text-gray-700 outline-none w-full sm:w-44 text-sm sm:text-base" oninput="savePlayerProfile()">
+            </div>
         </div>
     </header>
 
@@ -111,7 +116,7 @@
                     </select>
                 </div>
 
-                <a href="silabas.html" onclick="validateNavigation(event)" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-orange-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="silabas.html" onclick="validateNavigation()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-orange-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -139,7 +144,7 @@
                     </select>
                 </div>
 
-                <a href="letra-inicial.html" onclick="validateNavigation(event)" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-indigo-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="letra-inicial.html" onclick="validateNavigation()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-indigo-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -167,7 +172,7 @@
                     </select>
                 </div>
 
-                <a href="completar-letras.html" onclick="validateNavigation(event)" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-purple-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="completar-letras.html" onclick="validateNavigation()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-purple-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -195,7 +200,7 @@
                     </select>
                 </div>
 
-                <a href="frases.html" onclick="validateNavigation(event)" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-emerald-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="frases.html" onclick="validateNavigation()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-emerald-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -223,7 +228,7 @@
                     </select>
                 </div>
 
-                <a href="quadro-silabas.html" onclick="validateNavigation(event)" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-sky-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="quadro-silabas.html" onclick="validateNavigation()" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-sky-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -240,6 +245,16 @@
         lucide.createIcons();
 
         const STORAGE_KEY = 'silabando_state';
+        const AVATARS = [
+            { emoji: '🦁', label: 'Leão' },
+            { emoji: '🐱', label: 'Gato' },
+            { emoji: '🐸', label: 'Sapo' },
+            { emoji: '🐶', label: 'Cachorro' },
+            { emoji: '🤖', label: 'Robô' },
+            { emoji: '🚀', label: 'Foguete' }
+        ];
+        const DEFAULT_AVATAR = '🦁';
+        let selectedAvatar = DEFAULT_AVATAR;
 
         const ROUND_MODULES = [
             { key: 'silabas', label: 'Montar Palavras', doneClass: 'bg-orange-500 border-orange-500 text-white shadow-xs' },
@@ -348,11 +363,42 @@
             }
         }
 
+        function renderAvatarSelector() {
+            const container = document.getElementById('avatar-selector');
+            if (!container) return;
+            container.innerHTML = AVATARS.map(av => {
+                const isSelected = av.emoji === selectedAvatar;
+                const styleClass = isSelected
+                    ? 'bg-orange-100 border-orange-400 scale-110 shadow-xs'
+                    : 'bg-transparent border-transparent hover:bg-gray-100 opacity-75 hover:opacity-100';
+                return `
+                    <button
+                        type="button"
+                        onclick="selectAvatar('${av.emoji}')"
+                        aria-label="Avatar ${av.label}"
+                        aria-pressed="${isSelected ? 'true' : 'false'}"
+                        title="${av.label}"
+                        class="w-8 h-8 rounded-xl border-2 flex items-center justify-center text-lg transition-all cursor-pointer select-none ${styleClass}">
+                        ${av.emoji}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectAvatar(emoji) {
+            selectedAvatar = emoji;
+            renderAvatarSelector();
+            savePlayerProfile();
+        }
+
         function loadPlayerProfile() {
             const data = getSavedData();
-            if (data.name) {
+            if (data.name && data.name.trim() !== '' && data.name.trim() !== 'Visitante') {
                 document.getElementById('global-player-name').value = data.name;
             }
+            selectedAvatar = data.avatar || DEFAULT_AVATAR;
+            renderAvatarSelector();
+
             if (data.silabasTarget) {
                 document.getElementById('silabas-target-select').value = data.silabasTarget;
             }
@@ -382,6 +428,7 @@
             try {
                 const data = getSavedData();
                 data.name = nameInput;
+                data.avatar = selectedAvatar;
                 data.silabasTarget = silabasTarget;
                 data.letraInicialTarget = letraTarget;
                 data.completarLetrasTarget = completarTarget;
@@ -396,18 +443,8 @@
             }
         }
 
-        function validateNavigation(event) {
-            const nameInput = document.getElementById('global-player-name');
-            if (!nameInput.value.trim()) {
-                event.preventDefault();
-                nameInput.focus();
-                nameInput.parentElement.classList.add('border-red-400', 'ring-4', 'ring-red-100');
-                setTimeout(() => {
-                    nameInput.parentElement.classList.remove('border-red-400', 'ring-4', 'ring-red-100');
-                }, 1500);
-            } else {
-                savePlayerProfile();
-            }
+        function validateNavigation() {
+            savePlayerProfile();
         }
 
         window.addEventListener('load', loadPlayerProfile);

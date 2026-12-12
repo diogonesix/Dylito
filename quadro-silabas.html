@@ -194,6 +194,8 @@
         lucide.createIcons();
 
         const STORAGE_KEY = 'silabando_state';
+        const DEFAULT_NAME = 'Visitante';
+        const DEFAULT_AVATAR = '🦁';
         const DEFAULT_TARGET = 5;
         const ROWS_COUNT = 5;
         const AUDIO_LIMIT = 3;
@@ -255,7 +257,8 @@
 
         // --- ESTADO DO JOGO ---
         const state = {
-            playerName: '',
+            playerName: DEFAULT_NAME,
+            playerAvatar: DEFAULT_AVATAR,
             targetScore: DEFAULT_TARGET,
             currentScore: 0,
             rows: [],
@@ -269,48 +272,52 @@
         };
 
         // --- INICIALIZAÇÃO VIA LOCALSTORAGE ---
+        function getPlayerDisplayLabel() {
+            return `${state.playerAvatar} ${state.playerName}`;
+        }
+
         function initGame() {
+            let data = {};
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                if (!saved) {
-                    window.location.href = 'index.html';
-                    return;
+                if (saved) {
+                    data = JSON.parse(saved) || {};
                 }
+            } catch (e) {
+                console.error("Erro ao ler o armazenamento local. Utilizando valores padrão.", e);
+            }
 
-                const data = JSON.parse(saved);
-                if (!data.name || data.name.trim() === '') {
-                    window.location.href = 'index.html';
-                    return;
-                }
+            state.playerName = (data.name && data.name.trim()) ? data.name.trim() : DEFAULT_NAME;
+            state.playerAvatar = data.avatar || DEFAULT_AVATAR;
+            state.targetScore = parseInt(data.quadroTarget, 10) || DEFAULT_TARGET;
+            state.currentScore = typeof data.quadroScore === 'number' ? data.quadroScore : 0;
 
-                state.playerName = data.name.trim();
-                state.targetScore = parseInt(data.quadroTarget, 10) || DEFAULT_TARGET;
-                state.currentScore = typeof data.quadroScore === 'number' ? data.quadroScore : 0;
+            if (state.currentScore >= state.targetScore) {
+                state.currentScore = 0;
+            }
 
-                if (state.currentScore >= state.targetScore) {
-                    state.currentScore = 0;
-                }
-
-                document.getElementById('header-player-name').innerText = state.playerName;
-                document.getElementById('player-name-display').innerText = state.playerName;
-                document.getElementById('rocket-target-desktop').innerText = state.targetScore;
-                document.getElementById('rocket-target-mobile').innerText = state.targetScore;
+            const displayLabel = getPlayerDisplayLabel();
+            document.getElementById('header-player-name').innerText = displayLabel;
+            document.getElementById('player-name-display').innerText = displayLabel;
+            document.getElementById('rocket-target-desktop').innerText = state.targetScore;
+            document.getElementById('rocket-target-mobile').innerText = state.targetScore;
                 document.getElementById('target-counter-mobile').innerText = state.targetScore;
 
                 savePlayerProfile();
                 updateRocketVisual();
                 loadNewGrid();
-            } catch (e) {
-                console.error("Erro ao inicializar o módulo.", e);
-                window.location.href = 'index.html';
-            }
         }
 
         function savePlayerProfile() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 const data = saved ? JSON.parse(saved) : {};
-                data.name = state.playerName;
+                if (state.playerName !== DEFAULT_NAME) {
+                    data.name = state.playerName;
+                } else if (typeof data.name !== 'string') {
+                    data.name = '';
+                }
+                data.avatar = state.playerAvatar;
                 data.quadroScore = state.currentScore;
                 data.quadroTarget = state.targetScore;
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -662,7 +669,7 @@
                 document.getElementById('rocket-mobile').classList.add('animate-launch');
 
                 setTimeout(() => {
-                    document.getElementById('victory-name').innerText = state.playerName;
+                    document.getElementById('victory-name').innerText = getPlayerDisplayLabel();
                     document.getElementById('victory-target').innerText = state.targetScore;
                     document.getElementById('victory-screen').classList.remove('hidden');
                     document.getElementById('victory-screen').classList.add('flex');
