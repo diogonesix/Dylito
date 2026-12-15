@@ -4,14 +4,14 @@
  * Completa 5 palavras simultâneas num quadro de sílabas
  */
 
-import { obterPalavrasPorNivel, obterDistratoresPorNivel } from '/silabando/data/words.js';
-import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '/silabando/core/storage.js';
-import { playSuccessSound, playErrorSound } from '/silabando/core/audio.js';
-import { speakWord, cancelSpeech } from '/silabando/core/speech.js';
-import { createRocket } from '/silabando/components/Rocket.js';
-import { createHearts } from '/silabando/components/Hearts.js';
-import { createWordBank } from '/silabando/components/WordBank.js';
-import { createSlotGrid } from '/silabando/components/SlotGrid.js';
+import { obterPalavrasPorNivel, obterDistratoresPorNivel } from '/Silabando/data/words.mjs';
+import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '/Silabando/core/storage.mjs';
+import { playSuccessSound, playErrorSound } from '/Silabando/core/audio.mjs';
+import { speakWord, cancelSpeech } from '/Silabando/core/speech.mjs';
+import { createRocket } from '/Silabando/components/Rocket.mjs';
+import { createHearts } from '/Silabando/components/Hearts.mjs';
+import { createWordBank } from '/Silabando/components/WordBank.mjs';
+import { createSlotGrid } from '/Silabando/components/SlotGrid.mjs';
 
 const ROWS_COUNT = 5;
 const DEFAULT_TARGET = 5;
