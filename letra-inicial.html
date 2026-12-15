@@ -14,6 +14,9 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Banco de Palavras Centralizado -->
+    <script src="banco-palavras.js"></script>
+
     <!-- Polyfill para suporte a Drag and Drop em dispositivos móveis (Touch) -->
     <script src="https://bernardo-castilho.github.io/DragDropTouch/DragDropTouch.js"></script>
 
@@ -205,65 +208,10 @@
         let countdownInterval;
         let sharedAudioCtx = null;
 
-        // --- BANCO DE PALAVRAS E ILUSTRAÇÕES ---
-        const WORDS_DB = [
-            { word: 'abelha', emoji: '🐝' },
-            { word: 'avião', emoji: '✈️' },
-            { word: 'abacaxi', emoji: '🍍' },
-            { word: 'árvore', emoji: '🌳' },
-            { word: 'banana', emoji: '🍌' },
-            { word: 'bola', emoji: '⚽' },
-            { word: 'bicicleta', emoji: '🚲' },
-            { word: 'borboleta', emoji: '🦋' },
-            { word: 'casa', emoji: '🏠' },
-            { word: 'cachorro', emoji: '🐶' },
-            { word: 'cavalo', emoji: '🐴' },
-            { word: 'cobra', emoji: '🐍' },
-            { word: 'dado', emoji: '🎲' },
-            { word: 'dinossauro', emoji: '🦖' },
-            { word: 'elefante', emoji: '🐘' },
-            { word: 'estrela', emoji: '⭐' },
-            { word: 'escola', emoji: '🏫' },
-            { word: 'foguete', emoji: '🚀' },
-            { word: 'flor', emoji: '🌻' },
-            { word: 'formiga', emoji: '🐜' },
-            { word: 'gato', emoji: '🐱' },
-            { word: 'girafa', emoji: '🦒' },
-            { word: 'helicóptero', emoji: '🚁' },
-            { word: 'hipopótamo', emoji: '🦛' },
-            { word: 'ilha', emoji: '🏝️' },
-            { word: 'igreja', emoji: '⛪' },
-            { word: 'jacaré', emoji: '🐊' },
-            { word: 'joaninha', emoji: '🐞' },
-            { word: 'leão', emoji: '🦁' },
-            { word: 'lua', emoji: '🌙' },
-            { word: 'lápis', emoji: '✏️' },
-            { word: 'macaco', emoji: '🐵' },
-            { word: 'maçã', emoji: '🍎' },
-            { word: 'morango', emoji: '🍓' },
-            { word: 'nuvem', emoji: '☁️' },
-            { word: 'navio', emoji: '🚢' },
-            { word: 'ovo', emoji: '🥚' },
-            { word: 'óculos', emoji: '👓' },
-            { word: 'pato', emoji: '🦆' },
-            { word: 'peixe', emoji: '🐟' },
-            { word: 'pipoca', emoji: '🍿' },
-            { word: 'queijo', emoji: '🧀' },
-            { word: 'rato', emoji: '🐭' },
-            { word: 'robô', emoji: '🤖' },
-            { word: 'sapo', emoji: '🐸' },
-            { word: 'sol', emoji: '☀️' },
-            { word: 'sorvete', emoji: '🍦' },
-            { word: 'tartaruga', emoji: '🐢' },
-            { word: 'trem', emoji: '🚂' },
-            { word: 'uva', emoji: '🍇' },
-            { word: 'urso', emoji: '🐻' },
-            { word: 'vaca', emoji: '🐮' },
-            { word: 'violão', emoji: '🎸' },
-            { word: 'zebra', emoji: '🦓' }
-        ];
-
-        const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        // --- BANCO DE PALAVRAS (Centralizado em banco-palavras.js) ---
+        const WORDS_DB = (typeof obterPalavrasPorNivel === 'function')
+            ? obterPalavrasPorNivel('todos').map(item => ({ word: item.word, emoji: item.emoji }))
+            : [{ word: 'bola', emoji: '⚽' }];
 
         // --- ESTADO DO JOGO ---
         const state = {

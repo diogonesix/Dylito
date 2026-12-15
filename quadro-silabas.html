@@ -14,6 +14,9 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Banco de Palavras Centralizado -->
+    <script src="banco-palavras.js"></script>
+
     <!-- Polyfill para suporte a Drag and Drop em dispositivos móveis (Touch) -->
     <script src="https://bernardo-castilho.github.io/DragDropTouch/DragDropTouch.js"></script>
 
@@ -203,57 +206,16 @@
         let lastMoveTimestamp = 0;
         let sharedAudioCtx = null;
 
-        // --- BANCO DE PALAVRAS ---
-        const WORDS_POOL = [
-            { word: 'banana', syllables: ['ba', 'na', 'na'], emoji: '🍌' },
-            { word: 'bola', syllables: ['bo', 'la'], emoji: '⚽' },
-            { word: 'casa', syllables: ['ca', 'sa'], emoji: '🏠' },
-            { word: 'sapo', syllables: ['sa', 'po'], emoji: '🐸' },
-            { word: 'pipoca', syllables: ['pi', 'po', 'ca'], emoji: '🍿' },
-            { word: 'jacaré', syllables: ['ja', 'ca', 'ré'], emoji: '🐊' },
-            { word: 'gato', syllables: ['ga', 'to'], emoji: '🐱' },
-            { word: 'cachorro', syllables: ['ca', 'chor', 'ro'], emoji: '🐶' },
-            { word: 'abacaxi', syllables: ['a', 'ba', 'ca', 'xi'], emoji: '🍍' },
-            { word: 'sorvete', syllables: ['sor', 've', 'te'], emoji: '🍦' },
-            { word: 'foguete', syllables: ['fo', 'gue', 'te'], emoji: '🚀' },
-            { word: 'uva', syllables: ['u', 'va'], emoji: '🍇' },
-            { word: 'morango', syllables: ['mo', 'ran', 'go'], emoji: '🍓' },
-            { word: 'leão', syllables: ['le', 'ão'], emoji: '🦁' },
-            { word: 'macaco', syllables: ['ma', 'ca', 'co'], emoji: '🐵' },
-            { word: 'peixe', syllables: ['pei', 'xe'], emoji: '🐟' },
-            { word: 'pato', syllables: ['pa', 'to'], emoji: '🦆' },
-            { word: 'vaca', syllables: ['va', 'ca'], emoji: '🐮' },
-            { word: 'cavalo', syllables: ['ca', 'va', 'lo'], emoji: '🐴' },
-            { word: 'urso', syllables: ['ur', 'so'], emoji: '🐻' },
-            { word: 'cobra', syllables: ['co', 'bra'], emoji: '🐍' },
-            { word: 'abelha', syllables: ['a', 'be', 'lha'], emoji: '🐝' },
-            { word: 'formiga', syllables: ['for', 'mi', 'ga'], emoji: '🐜' },
-            { word: 'caracol', syllables: ['ca', 'ra', 'col'], emoji: '🐌' },
-            { word: 'árvore', syllables: ['ár', 'vo', 're'], emoji: '🌳' },
-            { word: 'lua', syllables: ['lu', 'a'], emoji: '🌙' },
-            { word: 'estrela', syllables: ['es', 'tre', 'la'], emoji: '⭐' },
-            { word: 'nuvem', syllables: ['nu', 'vem'], emoji: '☁️' },
-            { word: 'chuva', syllables: ['chu', 'va'], emoji: '🌧️' },
-            { word: 'carro', syllables: ['car', 'ro'], emoji: '🚗' },
-            { word: 'avião', syllables: ['a', 'vi', 'ão'], emoji: '✈️' },
-            { word: 'barco', syllables: ['bar', 'co'], emoji: '⛵' },
-            { word: 'livro', syllables: ['li', 'vro'], emoji: '📖' },
-            { word: 'lápis', syllables: ['lá', 'pis'], emoji: '✏️' },
-            { word: 'escola', syllables: ['es', 'co', 'la'], emoji: '🏫' },
-            { word: 'menino', syllables: ['me', 'ni', 'no'], emoji: '👦' },
-            { word: 'menina', syllables: ['me', 'ni', 'na'], emoji: '👧' },
-            { word: 'bebê', syllables: ['be', 'bê'], emoji: '👶' },
-            { word: 'fogo', syllables: ['fo', 'go'], emoji: '🔥' },
-            { word: 'água', syllables: ['á', 'gua'], emoji: '💧' },
-            { word: 'bolo', syllables: ['bo', 'lo'], emoji: '🎂' },
-            { word: 'maçã', syllables: ['ma', 'çã'], emoji: '🍎' },
-            { word: 'dado', syllables: ['da', 'do'], emoji: '🎲' },
-            { word: 'rato', syllables: ['ra', 'to'], emoji: '🐭' },
-            { word: 'robô', syllables: ['ro', 'bô'], emoji: '🤖' },
-            { word: 'zebra', syllables: ['ze', 'bra'], emoji: '🦓' }
-        ];
+        // --- BANCO DE PALAVRAS (Centralizado em banco-palavras.js) ---
+        const WORDS_POOL = (typeof obterPalavrasPorNivel === 'function')
+            ? obterPalavrasPorNivel('todos')
+                .filter(item => item.syllables.length <= 4)
+                .map(item => ({ word: item.word, syllables: [...item.syllables], emoji: item.emoji }))
+            : [{ word: 'bola', syllables: ['bo', 'la'], emoji: '⚽' }];
 
-        const DISTRACTOR_POOL = ['ba', 'pa', 'ma', 'la', 'de', 'te', 'fa', 'va', 'ca', 'ga', 'ro', 'so', 'lu', 'mu', 'no', 'jo', 'pi', 'ki', 'vu', 'zu', 'ti', 'do', 'ra', 'me'];
+        const DISTRACTOR_POOL = (typeof obterDistratoresPorNivel === 'function')
+            ? obterDistratoresPorNivel('todos')
+            : ['ba', 'pa', 'ma', 'la', 'de', 'te', 'fa', 'va', 'ca', 'ga'];
 
         // --- ESTADO DO JOGO ---
         const state = {
