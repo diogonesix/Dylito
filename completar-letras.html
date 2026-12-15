@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silabando - Completar Letras</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Banco de Palavras Centralizado -->
+    <script src="banco-palavras.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#d1d5db 2px, transparent 2px);
+            background-size: 24px 24px;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(-5%); }
+            50% { transform: translateY(0); }
+        }
+        .animate-bounce-slow { animation: bounce-slow 3s infinite ease-in-out; }
+
+        @keyframes rocket-launch {
+            0% { transform: translateY(0); }
+            10% { transform: translateY(10px); }
+            100% { transform: translateY(-1000px); }
+        }
+        .animate-launch { animation: rocket-launch 2s ease-in forwards; }
+
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(147, 51, 234, 0); }
+        }
+        .active-gap { animation: pulse-border 1.6s infinite; }
+    </style>
+</head>
+<body class="h-[100dvh] w-full flex flex-col text-gray-800 selection:bg-purple-200">
+
+    <!-- ARIA Live Region para Leitores de Tela -->
+    <div id="aria-announcer" aria-live="polite" class="sr-only"></div>
+
+    <!-- MODAL DE SELEÇÃO DE MODALIDADE -->
+    <div id="mode-screen" class="absolute inset-0 z-40 flex flex-col items-center justify-center p-4 bg-[#FDFBF7]/95 backdrop-blur-sm">
+        <div class="bg-white p-6 sm:p-8 rounded-[2rem] shadow-2xl shadow-purple-100 border-4 border-purple-200 max-w-xl w-full text-center flex flex-col items-center">
+            <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center text-3xl mb-3" aria-hidden="true">🔡</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-gray-800 mb-1">Escolha o tipo de omissão</h2>
+            <p class="text-sm sm:text-base text-gray-500 font-medium mb-6">Selecione quais letras serão ocultadas nas palavras para iniciar a prática.</p>
+
+            <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <button onclick="startWithMode('vogais')" class="group bg-purple-50 hover:bg-purple-600 border-2 border-purple-200 hover:border-purple-600 rounded-2xl p-4 transition-all active:scale-95 flex flex-col items-center text-center">
+                    <span class="text-2xl font-black text-purple-600 group-hover:text-white mb-1">A E I O U</span>
+                    <span class="text-base font-extrabold text-gray-800 group-hover:text-white">1. Vogais</span>
+                    <span class="text-xs font-semibold text-gray-500 group-hover:text-purple-100 mt-1">Oculta apenas vogais</span>
+                </button>
+
+                <button onclick="startWithMode('consoantes')" class="group bg-purple-50 hover:bg-purple-600 border-2 border-purple-200 hover:border-purple-600 rounded-2xl p-4 transition-all active:scale-95 flex flex-col items-center text-center">
+                    <span class="text-2xl font-black text-purple-600 group-hover:text-white mb-1">B C D F G</span>
+                    <span class="text-base font-extrabold text-gray-800 group-hover:text-white">2. Consoantes</span>
+                    <span class="text-xs font-semibold text-gray-500 group-hover:text-purple-100 mt-1">Oculta apenas consoantes</span>
+                </button>
+
+                <button onclick="startWithMode('misto')" class="group bg-purple-50 hover:bg-purple-600 border-2 border-purple-200 hover:border-purple-600 rounded-2xl p-4 transition-all active:scale-95 flex flex-col items-center text-center">
+                    <span class="text-2xl font-black text-purple-600 group-hover:text-white mb-1">A B C D E</span>
+                    <span class="text-base font-extrabold text-gray-800 group-hover:text-white">3. Misto</span>
+                    <span class="text-xs font-semibold text-gray-500 group-hover:text-purple-100 mt-1">Oculta vogais e consoantes</span>
+                </button>
+            </div>
+
+            <a href="index.html" class="text-sm font-bold text-gray-400 hover:text-purple-600 flex items-center gap-1.5 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar ao Menu Inicial
+            </a>
+        </div>
+    </div>
+
+    <!-- TELA DE VITÓRIA (Meta Atingida) -->
+    <div id="victory-screen" class="absolute inset-0 z-50 hidden flex-col items-center justify-center p-4 bg-[#FDFBF7]/95 backdrop-blur-sm">
+        <div class="bg-purple-50 p-6 sm:p-10 rounded-[2rem] shadow-2xl shadow-purple-200 border-4 border-purple-400 max-w-lg w-full text-center flex flex-col items-center relative overflow-hidden">
+            <div class="text-6xl mb-4 animate-bounce" aria-hidden="true">🏆</div>
+            <h1 class="text-4xl font-extrabold text-purple-700 mb-2">Parabéns, <span id="victory-name">Jogador</span>!</h1>
+            <p class="text-lg text-purple-600 font-bold mb-6">Você completou os <span id="victory-target">10</span> desafios de Completar Letras!</p>
+
+            <div class="bg-white p-6 rounded-2xl shadow-md border-2 border-purple-100 w-full mb-8 transform hover:scale-105 transition-transform cursor-default">
+                <div class="text-4xl mb-2" aria-hidden="true">✨</div>
+                <p class="text-purple-800 font-extrabold text-xl leading-tight">Excelente domínio da escrita das palavras!</p>
+                <p class="text-gray-500 font-bold mt-2 text-sm">Você já pode retornar ao menu inicial ou iniciar uma nova rodada.</p>
+            </div>
+
+            <div class="w-full flex flex-col sm:flex-row gap-3">
+                <a href="index.html" class="w-full sm:w-1/2 bg-white hover:bg-gray-50 text-gray-700 border-2 border-gray-200 rounded-xl py-3 text-lg font-extrabold shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="home" class="w-5 h-5"></i> Menu Inicial
+                </a>
+                <button onclick="resetGame()" class="w-full sm:w-1/2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl py-3 text-lg font-extrabold shadow-lg shadow-purple-200 active:scale-95 transition-all flex items-center justify-center gap-2">
+                    Jogar Novamente <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JOGO PRINCIPAL -->
+    <div id="game-container" class="h-full w-full flex flex-col">
+        <!-- HEADER -->
+        <header class="w-full max-w-6xl mx-auto px-4 pt-2 pb-1 flex justify-between items-center shrink-0">
+            <a href="index.html" class="w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-200 rounded-xl text-gray-500 hover:text-purple-600 hover:border-purple-300 shadow-sm transition-colors" title="Voltar ao Menu Inicial" aria-label="Voltar ao Menu Inicial">
+                <i data-lucide="home" class="w-5 h-5"></i>
+            </a>
+
+            <div class="flex flex-col items-center text-center">
+                <div class="bg-purple-50 text-purple-700 uppercase tracking-widest text-[9px] sm:text-[10px] font-bold px-3 py-1 rounded-full mb-1 shadow-sm border border-purple-200">
+                    Completar Letras • <span id="header-player-name" class="font-extrabold">Jogador</span>
+                </div>
+                <h1 class="text-xl sm:text-3xl font-extrabold text-gray-800 tracking-tight mb-0">Complete a Palavra</h1>
+            </div>
+
+            <button onclick="toggleFullscreen()" class="w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-200 rounded-xl text-gray-500 hover:text-purple-600 hover:border-purple-300 shadow-sm transition-colors" title="Tela Cheia (F11)" aria-label="Alternar Tela Cheia">
+                <i data-lucide="maximize" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- BARRA SUPERIOR DE CONTROLE -->
+        <section class="w-full max-w-4xl mx-auto px-4 mb-1.5 flex flex-wrap justify-between items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="text-xs sm:text-sm font-bold text-gray-500 bg-white px-3 py-1.5 rounded-xl border border-gray-200 shadow-sm">
+                    Acertos: <span id="score-counter-mobile" class="text-purple-600 font-black">0</span> / <span id="target-counter-mobile">10</span>
+                </div>
+                <button onclick="openModeSelector()" class="text-xs sm:text-sm font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-xl border border-purple-200 shadow-sm transition-colors flex items-center gap-1.5" title="Alterar Modo de Omissão" aria-label="Alterar modo de omissão">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span id="active-mode-label">Modo: Misto</span>
+                </button>
+            </div>
+
+            <button onclick="loadRandomWord()" class="bg-white hover:bg-gray-50 text-gray-700 px-3 py-1.5 rounded-xl font-bold shadow-sm border-2 border-gray-200 transition-all active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm" title="Trocar Palavra" aria-label="Sortear outra figura">
+                <i data-lucide="shuffle" class="w-4 h-4 text-purple-600"></i> Trocar Figura
+            </button>
+        </section>
+
+        <!-- ÁREA PRINCIPAL -->
+        <main class="flex-grow w-full max-w-6xl mx-auto px-2 sm:px-4 pb-2 flex flex-col md:flex-row gap-3 items-center justify-center min-h-0 relative">
+
+            <!-- CARTÃO DO JOGO -->
+            <div id="game-card" class="w-full max-w-4xl bg-white rounded-[1.5rem] shadow-xl shadow-gray-200/60 border border-gray-100 p-3 sm:p-5 flex flex-col items-center justify-between h-full min-h-0 transition-transform">
+
+                <!-- Corações -->
+                <div id="hearts-container" class="w-full flex justify-center gap-1.5 shrink-0" aria-label="Tentativas restantes"></div>
+
+                <!-- Ilustração e Botão de Áudio -->
+                <div class="relative w-full flex-grow flex justify-center items-center min-h-[4.5rem]">
+                    <div id="emoji-display" class="text-6xl sm:text-7xl filter drop-shadow-md select-none animate-bounce-slow" aria-hidden="true">🚌</div>
+                    <button onclick="speakCurrentWord()" class="absolute top-0 right-0 bg-purple-50 text-purple-600 hover:bg-purple-100 p-2 sm:p-2.5 rounded-full transition-colors active:scale-90 shadow-sm" title="Ouvir Palavra" aria-label="Ouvir palavra">
+                        <i data-lucide="volume-2" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </button>
+                </div>
+
+                <!-- Palavra com Lacunas -->
+                <div id="word-container" class="w-full flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 my-2 shrink-0" aria-label="Palavra para completar"></div>
+
+                <!-- Botão Conferir -->
+                <div class="w-full flex justify-center mb-2 shrink-0">
+                    <button id="check-btn" onclick="checkWord()" disabled class="px-6 sm:px-8 py-2 rounded-xl font-bold text-sm sm:text-base text-white shadow-md transition-all flex items-center gap-2 bg-gray-300 cursor-not-allowed shadow-none text-gray-100">
+                        <i data-lucide="check-circle" class="w-5 h-5"></i> Conferir
+                    </button>
+                </div>
+
+                <!-- Teclado Alfabético A-Z -->
+                <div id="keyboard-container" class="w-full bg-purple-50/50 border-2 border-purple-100 rounded-2xl p-2 sm:p-3 shrink-0" aria-label="Alfabeto disponível"></div>
+            </div>
+
+            <!-- FOGUETE PROGRESSO (Desktop - Vertical) -->
+            <div class="hidden md:flex h-full w-20 flex-col items-center justify-end pb-6 relative shrink-0">
+                <div class="absolute top-0 text-xs font-bold text-gray-500 uppercase tracking-widest bg-white px-2 py-1 rounded-full shadow-sm border border-gray-100 z-10 whitespace-nowrap">
+                    Meta: <span id="rocket-target-desktop" class="text-purple-600">10</span>
+                </div>
+                <div class="absolute h-full w-7 bg-purple-100/50 rounded-full border-2 border-dashed border-purple-200 top-4"></div>
+                <div id="rocket-desktop" class="z-20 transition-all duration-1000 ease-out" style="transform: translateY(0px);">
+                    <svg width="70" height="105" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl" aria-hidden="true">
+                        <path d="M 40 110 Q 50 150 60 110 Q 55 120 50 140 Q 45 120 40 110" fill="#a855f7" class="animate-pulse" />
+                        <path d="M 45 110 Q 50 135 55 110 Q 52 115 50 130 Q 48 115 45 110" fill="#fef08a" class="animate-pulse" />
+                        <path d="M 30 70 C 15 80 15 100 20 115 C 30 100 30 80 30 70" fill="#38bdf8" />
+                        <path d="M 70 70 C 85 80 85 100 80 115 C 70 100 70 80 70 70" fill="#38bdf8" />
+                        <path d="M 45 85 L 55 85 L 55 120 L 50 130 L 45 120 Z" fill="#6b21a8" />
+                        <path d="M 25 70 C 25 20 50 0 50 0 C 50 0 75 20 75 70 C 75 100 65 110 50 110 C 35 110 25 100 25 70 Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="2"/>
+                        <path d="M 33 30 C 40 15 50 0 50 0 C 50 0 60 15 67 30 Q 50 35 33 30 Z" fill="#9333ea" />
+                        <circle cx="50" cy="50" r="12" fill="#bae6fd" stroke="#94a3b8" stroke-width="3" />
+                        <circle cx="50" cy="50" r="8" fill="#e0f2fe" />
+                    </svg>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOGUETE PROGRESSO (Mobile - Horizontal) -->
+        <div class="md:hidden w-full h-14 bg-white border-t-2 border-gray-100 flex items-center px-4 shrink-0 relative overflow-hidden">
+            <div class="absolute left-2 text-[10px] font-bold text-gray-400 uppercase leading-tight z-10">
+                <span id="player-name-display" class="text-purple-600">Nome</span><br>
+                Progresso (<span id="rocket-target-mobile">10</span>)
+            </div>
+            <div class="w-full h-3.5 bg-purple-100/50 rounded-full border-2 border-dashed border-purple-200 absolute left-0 top-1/2 -translate-y-1/2 ml-16 mr-4"></div>
+            <div id="rocket-mobile" class="z-20 transition-all duration-1000 ease-out absolute left-16 top-1/2 -translate-y-1/2 rotate-90 scale-50" style="transform: translateX(0px) translateY(-50%) rotate(90deg);">
+                <svg width="70" height="105" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl" aria-hidden="true">
+                    <path d="M 40 110 Q 50 150 60 110 Q 55 120 50 140 Q 45 120 40 110" fill="#a855f7" class="animate-pulse" />
+                    <path d="M 45 110 Q 50 135 55 110 Q 52 115 50 130 Q 48 115 45 110" fill="#fef08a" class="animate-pulse" />
+                    <path d="M 30 70 C 15 80 15 100 20 115 C 30 100 30 80 30 70" fill="#38bdf8" />
+                    <path d="M 70 70 C 85 80 85 100 80 115 C 70 100 70 80 70 70" fill="#38bdf8" />
+                    <path d="M 45 85 L 55 85 L 55 120 L 50 130 L 45 120 Z" fill="#6b21a8" />
+                    <path d="M 25 70 C 25 20 50 0 50 0 C 50 0 75 20 75 70 C 75 100 65 110 50 110 C 35 110 25 100 25 70 Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="2"/>
+                    <path d="M 33 30 C 40 15 50 0 50 0 C 50 0 60 15 67 30 Q 50 35 33 30 Z" fill="#9333ea" />
+                    <circle cx="50" cy="50" r="12" fill="#bae6fd" stroke="#94a3b8" stroke-width="3" />
+                    <circle cx="50" cy="50" r="8" fill="#e0f2fe" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
+    <script>
+        lucide.createIcons();
+
+        const STORAGE_KEY = 'silabando_state';
+        const DEFAULT_NAME = 'Visitante';
+        const DEFAULT_AVATAR = '🦁';
+        const DEFAULT_TARGET = 10;
+        const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
+        const MODE_LABELS = {
+            vogais: 'Modo: Vogais',
+            consoantes: 'Modo: Consoantes',
+            misto: 'Modo: Misto'
+        };
+
+        let countdownInterval;
+        let sharedAudioCtx = null;
+
+        // --- BANCO DE PALAVRAS (Centralizado em banco-palavras.js) ---
+        const WORDS_DB = (typeof obterPalavrasPorNivel === 'function')
+            ? obterPalavrasPorNivel('todos').map(item => ({ word: item.word, emoji: item.emoji }))
+            : [{ word: 'bola', emoji: '⚽' }];
+
+        // --- ESTADO DO JOGO ---
+        const state = {
+            playerName: DEFAULT_NAME,
+            playerAvatar: DEFAULT_AVATAR,
+            targetScore: DEFAULT_TARGET,
+            currentScore: 0,
+            mode: null,
+            currentItem: null,
+            wordQueue: [],
+            chars: [], // [{ expected, normalized, isGap, filled, isLocked, isError }]
+            activeSlotIndex: -1,
+            attemptsLeft: 3,
+            isCooldown: false,
+            isSuccess: false,
+            showCorrect: false,
+            shakeError: false
+        };
+
+        // --- REGRA DE PERMISSÃO DE TECLAS ---
+        function isLetterAllowed(letter) {
+            if (state.mode === 'vogais') {
+                return VOWELS.has(letter);
+            }
+            return true;
+        }
+
+        // --- EMBARALHAMENTO UNIFORME (FISHER-YATES) ---
+        function shuffleArray(list) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getNextWordFromQueue() {
+            if (state.wordQueue.length === 0) {
+                state.wordQueue = shuffleArray(WORDS_DB);
+                if (state.currentItem && state.wordQueue.length > 1) {
+                    const nextIdx = state.wordQueue.length - 1;
+                    if (state.wordQueue[nextIdx].word === state.currentItem.word) {
+                        [state.wordQueue[0], state.wordQueue[nextIdx]] = [state.wordQueue[nextIdx], state.wordQueue[0]];
+                    }
+                }
+            }
+            return state.wordQueue.pop();
+        }
+
+        // --- NORMALIZAÇÃO ORTOGRÁFICA ---
+        function normalizeChar(ch) {
+            return ch.toUpperCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        // --- INICIALIZAÇÃO VIA LOCALSTORAGE ---
+        function getPlayerDisplayLabel() {
+            return `${state.playerAvatar} ${state.playerName}`;
+        }
+
+        function initGame() {
+            let data = {};
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    data = JSON.parse(saved) || {};
+                }
+            } catch (e) {
+                console.error("Erro ao ler o armazenamento local. Utilizando valores padrão.", e);
+            }
+
+            state.playerName = (data.name && data.name.trim()) ? data.name.trim() : DEFAULT_NAME;
+            state.playerAvatar = data.avatar || DEFAULT_AVATAR;
+            state.targetScore = parseInt(data.completarLetrasTarget, 10) || DEFAULT_TARGET;
+            state.currentScore = typeof data.completarLetrasScore === 'number' ? data.completarLetrasScore : 0;
+
+            if (state.currentScore >= state.targetScore) {
+                state.currentScore = 0;
+            }
+
+            const displayLabel = getPlayerDisplayLabel();
+            document.getElementById('header-player-name').innerText = displayLabel;
+            document.getElementById('player-name-display').innerText = displayLabel;
+            document.getElementById('rocket-target-desktop').innerText = state.targetScore;
+            document.getElementById('rocket-target-mobile').innerText = state.targetScore;
+                document.getElementById('target-counter-mobile').innerText = state.targetScore;
+
+                savePlayerProfile();
+                updateRocketVisual();
+                document.addEventListener('keydown', handleGlobalKeydown);
+        }
+
+        function savePlayerProfile() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                const data = saved ? JSON.parse(saved) : {};
+                if (state.playerName !== DEFAULT_NAME) {
+                    data.name = state.playerName;
+                } else if (typeof data.name !== 'string') {
+                    data.name = '';
+                }
+                data.avatar = state.playerAvatar;
+                data.completarLetrasScore = state.currentScore;
+                data.completarLetrasTarget = state.targetScore;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.error("Erro ao salvar progresso.", e);
+            }
+        }
+
+        function markRoundModuleCompleted(moduleKey) {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                const data = saved ? JSON.parse(saved) : {};
+                const defaults = {
+                    silabas: false,
+                    letraInicial: false,
+                    completarLetras: false,
+                    frases: false,
+                    quadro: false
+                };
+                data.roundCompleted = { ...defaults, ...(data.roundCompleted || {}), [moduleKey]: true };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.error("Erro ao registrar conclusão do módulo na rodada.", e);
+            }
+        }
+
+        window.onload = initGame;
+
+        function announceAria(text) {
+            const announcer = document.getElementById('aria-announcer');
+            if (announcer) announcer.innerText = text;
+        }
+
+        // --- SELEÇÃO DE MODALIDADE ---
+        function openModeSelector() {
+            clearInterval(countdownInterval);
+            document.getElementById('mode-screen').classList.remove('hidden');
+            document.getElementById('mode-screen').classList.add('flex');
+        }
+
+        function startWithMode(mode) {
+            state.mode = mode;
+            document.getElementById('active-mode-label').innerText = MODE_LABELS[mode] || 'Modo: Misto';
+            document.getElementById('mode-screen').classList.add('hidden');
+            document.getElementById('mode-screen').classList.remove('flex');
+            loadRandomWord();
+        }
+
+        // --- SISTEMA DE ÁUDIO ---
+        const playTone = (freq, type, duration, vol = 0.1) => {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!sharedAudioCtx) sharedAudioCtx = new AudioContextClass();
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+                const osc = sharedAudioCtx.createOscillator();
+                const gain = sharedAudioCtx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, sharedAudioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, sharedAudioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(sharedAudioCtx.destination);
+                osc.start();
+                osc.stop(sharedAudioCtx.currentTime + duration);
+            } catch (e) {}
+        };
+
+        const playSuccessSound = () => {
+            playTone(523.25, 'sine', 0.45);
+            setTimeout(() => playTone(659.25, 'sine', 0.45), 100);
+            setTimeout(() => playTone(783.99, 'sine', 0.55), 200);
+        };
+
+        const playErrorSound = () => {
+            playTone(150, 'sawtooth', 0.3, 0.15);
+        };
+
+        const speakText = (text, rate = 0.75) => {
+            if (!('speechSynthesis' in window)) return null;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-BR';
+            utterance.rate = rate;
+            utterance.pitch = 1.08;
+            window.speechSynthesis.speak(utterance);
+            return utterance;
+        };
+
+        const speakCurrentWord = () => {
+            if (state.currentItem) {
+                speakText(state.currentItem.word, 0.7);
+            }
+        };
+
+        // --- ALGORITMO DE OMISSÃO ---
+        function selectHiddenIndices(letters, mode) {
+            const maxGapsByLength = Math.max(1, Math.floor(letters.length / 2));
+            let candidates = [];
+
+            if (mode === 'vogais') {
+                letters.forEach((ch, idx) => {
+                    if (VOWELS.has(normalizeChar(ch))) candidates.push(idx);
+                });
+            } else if (mode === 'consoantes') {
+                letters.forEach((ch, idx) => {
+                    const norm = normalizeChar(ch);
+                    if (/^[A-Z]$/.test(norm) && !VOWELS.has(norm)) candidates.push(idx);
+                });
+            } else {
+                letters.forEach((_, idx) => candidates.push(idx));
+            }
+
+            if (candidates.length === 0) {
+                candidates = letters.map((_, idx) => idx);
+            }
+
+            const desiredCount = letters.length <= 5 ? 2 : 3;
+            const finalCount = Math.max(1, Math.min(desiredCount, maxGapsByLength, candidates.length));
+            const shuffled = shuffleArray(candidates);
+            return new Set(shuffled.slice(0, finalCount));
+        }
+
+        // --- LÓGICA DO JOGO ---
+        function resetGame() {
+            state.currentScore = 0;
+            savePlayerProfile();
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.remove('flex');
+            document.getElementById('rocket-desktop').classList.remove('animate-launch');
+            document.getElementById('rocket-mobile').classList.remove('animate-launch');
+            updateRocketVisual();
+            loadRandomWord();
+        }
+
+        function loadRandomWord() {
+            if (!state.mode) {
+                openModeSelector();
+                return;
+            }
+            clearInterval(countdownInterval);
+
+            const nextItem = getNextWordFromQueue();
+            state.currentItem = nextItem;
+
+            const upperChars = Array.from(nextItem.word.toUpperCase());
+            const hiddenSet = selectHiddenIndices(upperChars, state.mode);
+
+            state.chars = upperChars.map((ch, idx) => ({
+                expected: ch,
+                normalized: normalizeChar(ch),
+                isGap: hiddenSet.has(idx),
+                filled: null,
+                isLocked: !hiddenSet.has(idx),
+                isError: false
+            }));
+
+            state.activeSlotIndex = state.chars.findIndex(c => c.isGap && !c.isLocked);
+            state.attemptsLeft = 3;
+            state.isCooldown = false;
+            state.isSuccess = false;
+            state.showCorrect = false;
+            state.shakeError = false;
+
+            render();
+            setTimeout(() => speakCurrentWord(), 300);
+            announceAria(`Nova figura exibida. Complete as letras faltantes.`);
+        }
+
+        function findNextEmptyGap(fromIndex = 0) {
+            for (let i = fromIndex; i < state.chars.length; i++) {
+                if (state.chars[i].isGap && !state.chars[i].isLocked && state.chars[i].filled === null) {
+                    return i;
+                }
+            }
+            for (let i = 0; i < fromIndex; i++) {
+                if (state.chars[i].isGap && !state.chars[i].isLocked && state.chars[i].filled === null) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        function selectGap(index) {
+            if (state.isCooldown || state.isSuccess || state.showCorrect) return;
+            const slot = state.chars[index];
+            if (!slot || !slot.isGap || slot.isLocked) return;
+
+            if (slot.filled !== null) {
+                slot.filled = null;
+                slot.isError = false;
+            }
+            state.activeSlotIndex = index;
+            render();
+        }
+
+        function inputLetter(letter) {
+            if (state.isCooldown || state.isSuccess || state.showCorrect) return;
+            if (!isLetterAllowed(letter)) return;
+
+            let targetIdx = state.activeSlotIndex;
+            if (targetIdx === -1 || !state.chars[targetIdx] || state.chars[targetIdx].isLocked || state.chars[targetIdx].filled !== null) {
+                targetIdx = findNextEmptyGap(0);
+            }
+            if (targetIdx === -1) return;
+
+            state.chars[targetIdx].filled = letter;
+            state.chars[targetIdx].isError = false;
+            playTone(440, 'sine', 0.08, 0.05);
+
+            state.activeSlotIndex = findNextEmptyGap(targetIdx + 1);
+            render();
+        }
+
+        function handleGlobalKeydown(e) {
+            if (!document.getElementById('mode-screen').classList.contains('hidden')) return;
+            if (!document.getElementById('victory-screen').classList.contains('hidden')) return;
+            if (state.isCooldown || state.isSuccess || state.showCorrect) return;
+
+            const key = e.key.toUpperCase();
+            if (/^[A-Z]$/.test(key)) {
+                e.preventDefault();
+                inputLetter(key);
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                let targetIdx = state.activeSlotIndex;
+                if (targetIdx === -1 || !state.chars[targetIdx] || state.chars[targetIdx].filled === null) {
+                    for (let i = state.chars.length - 1; i >= 0; i--) {
+                        if (state.chars[i].isGap && !state.chars[i].isLocked && state.chars[i].filled !== null) {
+                            targetIdx = i;
+                            break;
+                        }
+                    }
+                }
+                if (targetIdx !== -1 && state.chars[targetIdx] && !state.chars[targetIdx].isLocked) {
+                    state.chars[targetIdx].filled = null;
+                    state.chars[targetIdx].isError = false;
+                    state.activeSlotIndex = targetIdx;
+                    render();
+                }
+            } else if (e.key === 'Enter') {
+                const isFull = state.chars.every(c => !c.isGap || c.filled !== null || c.isLocked);
+                if (isFull) {
+                    e.preventDefault();
+                    checkWord();
+                }
+            }
+        }
+
+        // --- VALIDAÇÃO ---
+        function checkWord() {
+            if (state.isCooldown || state.isSuccess || state.showCorrect) return;
+            const isFull = state.chars.every(c => !c.isGap || c.isLocked || c.filled !== null);
+            if (!isFull) return;
+
+            state.isCooldown = true;
+            let allCorrect = true;
+
+            state.chars.forEach(slot => {
+                if (slot.isGap && !slot.isLocked) {
+                    if (slot.filled === slot.normalized) {
+                        slot.filled = slot.expected;
+                        slot.isLocked = true;
+                        slot.isError = false;
+                    } else {
+                        slot.isError = true;
+                        allCorrect = false;
+                    }
+                }
+            });
+
+            render();
+
+            if (allCorrect) {
+                handleWin();
+            } else {
+                handleError();
+            }
+        }
+
+        function handleWin() {
+            state.isCooldown = false;
+            state.isSuccess = true;
+            state.activeSlotIndex = -1;
+            playSuccessSound();
+            confetti({ particleCount: 140, spread: 70, origin: { y: 0.6 }, colors: ['#9333ea', '#10b981', '#f59e0b', '#3b82f6'] });
+
+            state.currentScore++;
+            savePlayerProfile();
+            updateRocketVisual();
+            speakText(state.currentItem.word, 0.75);
+            announceAria(`Parabéns! Palavra ${state.currentItem.word} completa.`);
+
+            if (state.currentScore >= state.targetScore) {
+                markRoundModuleCompleted('completarLetras');
+                document.getElementById('rocket-desktop').classList.add('animate-launch');
+                document.getElementById('rocket-mobile').classList.add('animate-launch');
+
+                setTimeout(() => {
+                    document.getElementById('victory-name').innerText = getPlayerDisplayLabel();
+                    document.getElementById('victory-target').innerText = state.targetScore;
+                    document.getElementById('victory-screen').classList.remove('hidden');
+                    document.getElementById('victory-screen').classList.add('flex');
+                    speakText(`Parabéns ${state.playerName}! Você completou todas as palavras!`, 0.9);
+                    confetti({ particleCount: 280, spread: 100, origin: { y: 0.3 } });
+                }, 1500);
+            } else {
+                startCountdown(4);
+            }
+            render();
+        }
+
+        function handleError() {
+            playErrorSound();
+            state.shakeError = true;
+            state.attemptsLeft--;
+            announceAria("Algumas letras estão incorretas. As letras certas foram mantidas.");
+            render();
+
+            if (state.attemptsLeft <= 0) {
+                setTimeout(() => {
+                    state.shakeError = false;
+                    state.showCorrect = true;
+                    state.activeSlotIndex = -1;
+                    state.chars.forEach(slot => {
+                        if (slot.isGap) {
+                            slot.filled = slot.expected;
+                            slot.isLocked = true;
+                            slot.isError = false;
+                        }
+                    });
+                    speakCurrentWord();
+                    render();
+                    startCountdown(5);
+                }, 900);
+            } else {
+                setTimeout(() => {
+                    state.shakeError = false;
+                    state.chars.forEach(slot => {
+                        if (slot.isGap && !slot.isLocked) {
+                            slot.filled = null;
+                            slot.isError = false;
+                        }
+                    });
+                    state.activeSlotIndex = findNextEmptyGap(0);
+                    state.isCooldown = false;
+                    render();
+                }, 1500);
+            }
+        }
+
+        function startCountdown(seconds) {
+            let left = seconds;
+            renderKeyboardMessage(`Próxima palavra em ${left}s...`, state.isSuccess);
+            countdownInterval = setInterval(() => {
+                left--;
+                if (left > 0) {
+                    renderKeyboardMessage(`Próxima palavra em ${left}s...`, state.isSuccess);
+                } else {
+                    clearInterval(countdownInterval);
+                    loadRandomWord();
+                }
+            }, 1000);
+        }
+
+        // --- RENDERIZAÇÃO DOM ---
+        function updateRocketVisual() {
+            document.getElementById('score-counter-mobile').innerText = state.currentScore;
+            const pct = Math.min((state.currentScore / state.targetScore) * 100, 100);
+
+            const maxTranslateY = -360;
+            const translateY = (pct / 100) * maxTranslateY;
+            document.getElementById('rocket-desktop').style.transform = `translateY(${translateY}px)`;
+
+            const maxTranslateX = window.innerWidth * 0.6;
+            const translateX = (pct / 100) * maxTranslateX;
+            document.getElementById('rocket-mobile').style.transform = `translateX(${translateX}px) translateY(-50%) rotate(90deg)`;
+        }
+
+        function renderKeyboardMessage(msg, isWin) {
+            const color = isWin ? 'text-emerald-700' : 'text-purple-700';
+            const icon = isWin ? 'check' : 'lightbulb';
+            document.getElementById('keyboard-container').innerHTML = `
+                <div class="w-full flex flex-col items-center justify-center animate-pulse py-4 ${color}" role="status">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="${icon}" class="w-6 h-6"></i>
+                        <p class="font-bold text-sm sm:text-base">${isWin ? 'Palavra correta!' : 'Observe a grafia correta:'} ${msg}</p>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function render() {
+            document.getElementById('hearts-container').innerHTML = [1, 2, 3].map(heart => `
+                <i data-lucide="heart" aria-hidden="true" class="w-5 h-5 transition-colors drop-shadow-sm ${heart <= state.attemptsLeft ? 'text-red-500 fill-red-500' : 'text-gray-200 fill-gray-200'}"></i>
+            `).join('');
+
+            const card = document.getElementById('game-card');
+            if (state.shakeError) card.classList.add('animate-shake');
+            else card.classList.remove('animate-shake');
+
+            if (state.currentItem) {
+                document.getElementById('emoji-display').innerText = state.currentItem.emoji;
+            }
+
+            const wordHtml = state.chars.map((slot, idx) => {
+                if (!slot.isGap) {
+                    return `
+                        <div class="w-10 h-12 sm:w-12 sm:h-14 rounded-xl bg-gray-100 border-2 border-gray-200 flex items-center justify-center text-2xl sm:text-3xl font-black text-gray-700 select-none">
+                            ${slot.expected}
+                        </div>
+                    `;
+                }
+
+                const isActive = idx === state.activeSlotIndex && !slot.isLocked && !state.isCooldown && !state.isSuccess && !state.showCorrect;
+                let styleClass = 'bg-purple-50/70 border-dashed border-purple-300 text-purple-400';
+
+                if (slot.isLocked && (slot.filled !== null || state.showCorrect)) {
+                    styleClass = 'bg-emerald-500 border-emerald-600 text-white shadow-md cursor-default';
+                } else if (slot.isError) {
+                    styleClass = 'bg-red-500 border-red-600 text-white shadow-md';
+                } else if (slot.filled !== null) {
+                    styleClass = 'bg-purple-600 border-purple-700 text-white shadow-md hover:bg-purple-700 cursor-pointer';
+                } else if (isActive) {
+                    styleClass = 'bg-white border-purple-500 border-solid text-purple-400 active-gap cursor-pointer';
+                } else {
+                    styleClass = 'bg-purple-50/60 border-dashed border-purple-300 text-purple-300 hover:border-purple-400 cursor-pointer';
+                }
+
+                const displayChar = slot.filled !== null ? slot.filled : '_';
+
+                return `
+                    <button
+                        type="button"
+                        onclick="selectGap(${idx})"
+                        ${slot.isLocked || state.isCooldown ? 'disabled' : ''}
+                        aria-label="Lacuna ${idx + 1}: ${slot.filled !== null ? slot.filled : 'vazia'}"
+                        class="w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-[3px] flex items-center justify-center text-2xl sm:text-3xl font-black transition-all select-none ${styleClass}">
+                        ${displayChar}
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('word-container').innerHTML = wordHtml;
+
+            const btn = document.getElementById('check-btn');
+            const isFull = state.chars.length > 0 && state.chars.every(c => !c.isGap || c.isLocked || c.filled !== null);
+            if (isFull && !state.isCooldown && !state.isSuccess && !state.showCorrect) {
+                btn.disabled = false;
+                btn.className = "px-6 sm:px-8 py-2 rounded-xl font-bold text-sm sm:text-base text-white shadow-md transition-all flex items-center gap-2 bg-purple-600 hover:bg-purple-700 active:scale-95 shadow-purple-200";
+            } else {
+                btn.disabled = true;
+                btn.className = "px-6 sm:px-8 py-2 rounded-xl font-bold text-sm sm:text-base text-white shadow-md transition-all flex items-center gap-2 bg-gray-300 cursor-not-allowed shadow-none text-gray-100";
+            }
+
+            if (!state.isSuccess && !state.showCorrect) {
+                const keysHtml = ALPHABET.map(letter => {
+                    const isDisabled = state.isCooldown || !isLetterAllowed(letter);
+                    return `
+                        <button
+                            type="button"
+                            onclick="inputLetter('${letter}')"
+                            ${isDisabled ? 'disabled' : ''}
+                            aria-label="Letra ${letter}"
+                            class="h-10 sm:h-11 rounded-xl border-2 font-black text-base sm:text-lg transition-all select-none flex items-center justify-center ${isDisabled ? 'bg-gray-100 border-gray-200 text-gray-300 cursor-not-allowed' : 'bg-white border-purple-200 text-purple-700 hover:border-purple-500 hover:bg-purple-600 hover:text-white active:scale-95 shadow-xs cursor-pointer'}">
+                            ${letter}
+                        </button>
+                    `;
+                }).join('');
+
+                document.getElementById('keyboard-container').innerHTML = `
+                    <div class="grid grid-cols-7 sm:grid-cols-9 md:grid-cols-13 gap-1.5 sm:gap-2">
+                        ${keysHtml}
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- TELA CHEIA ---
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+            if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                if (requestFullScreen) {
+                    try {
+                        const promise = requestFullScreen.call(docEl);
+                        if (promise && typeof promise.catch === 'function') {
+                            promise.catch(() => alert("Pressione F11 no teclado para alternar a tela cheia."));
+                        }
+                    } catch (e) {}
+                }
+            } else {
+                if (cancelFullScreen) cancelFullScreen.call(doc);
+            }
+        }
+    </script>
+</body>
+</html>
