@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silabando - Portal de Alfabetização</title>
     
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Estilos globais compartilhados -->
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/global.css">
+    <link rel="stylesheet" href="styles/components.css">
     
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
+    
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
+    
     <style>
         body {
             font-family: 'Nunito', sans-serif;
@@ -22,7 +24,7 @@
             background-size: 24px 24px;
             touch-action: manipulation;
         }
-
+        
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-6px); }
@@ -241,9 +243,12 @@
         Plataforma Educativa Interativa • Progresso salvo automaticamente no navegador
     </footer>
 
-    <script>
+    <script type="module">
+        import { loadState, saveState, onStorageChange } from './core/storage.js';
+        import { createAvatarPicker } from './components/AvatarPicker.js';
+        
         lucide.createIcons();
-
+        
         const STORAGE_KEY = 'silabando_state';
         const AVATARS = [
             { emoji: '🦁', label: 'Leão' },
@@ -272,16 +277,6 @@
                 frases: false,
                 quadro: false
             };
-        }
-
-        function getSavedData() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                return saved ? JSON.parse(saved) : {};
-            } catch (e) {
-                console.error("Erro ao acessar o armazenamento local.", e);
-                return {};
-            }
         }
 
         function renderRoundScoreboard(roundCompleted) {
@@ -349,72 +344,91 @@
             if (!confirmed) return;
 
             try {
-                const data = getSavedData();
+                const data = loadState();
                 data.roundCompleted = getDefaultRoundCompleted();
                 data.silabasScore = 0;
                 data.letraInicialScore = 0;
                 data.completarLetrasScore = 0;
                 data.frasesScore = 0;
                 data.quadroScore = 0;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                saveState(data);
                 renderRoundScoreboard(data.roundCompleted);
             } catch (e) {
                 console.error("Erro ao reiniciar o placar da rodada.", e);
             }
         }
 
-        function renderAvatarSelector() {
-            const container = document.getElementById('avatar-selector');
-            if (!container) return;
-            container.innerHTML = AVATARS.map(av => {
-                const isSelected = av.emoji === selectedAvatar;
-                const styleClass = isSelected
-                    ? 'bg-orange-100 border-orange-400 scale-110 shadow-xs'
-                    : 'bg-transparent border-transparent hover:bg-gray-100 opacity-75 hover:opacity-100';
-                return `
-                    <button
-                        type="button"
-                        onclick="selectAvatar('${av.emoji}')"
-                        aria-label="Avatar ${av.label}"
-                        aria-pressed="${isSelected ? 'true' : 'false'}"
-                        title="${av.label}"
-                        class="w-8 h-8 rounded-xl border-2 flex items-center justify-center text-lg transition-all cursor-pointer select-none ${styleClass}">
-                        ${av.emoji}
-                    </button>
-                `;
-            }).join('');
-        }
+        // Inicializa AvatarPicker
+        let avatarPicker = null;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Carrega perfil salvo
+            const saved = loadState();
+            
+            // Inicializa seletor de avatar
+            avatarPicker = createAvatarPicker({
+                container: document.getElementById('avatar-selector'),
+                avatars: AVATARS,
+                storage: {
+                    get: (key) => {
+                        const data = loadState();
+                        return data[key];
+                    },
+                    set: (key, value) => {
+                        const data = loadState();
+                        data[key] = value;
+                        saveState(data);
+                    }
+                },
+                onChange: (avatar, name) => {
+                    selectedAvatar = avatar;
+                    // Atualiza selects de target se necessário
+                }
+            });
+            
+            // Restaura avatar salvo
+            if (saved.avatar) {
+                avatarPicker.setAvatar(saved.avatar);
+            }
+            
+            // Restaura nome
+            if (saved.name && saved.name.trim()) {
+                document.getElementById('global-player-name').value = saved.name;
+            }
+            
+            // Restaura targets dos selects
+            const targetSelects = {
+                'silabas-target-select': 'silabasTarget',
+                'letra-target-select': 'letraInicialTarget',
+                'completar-target-select': 'completarLetrasTarget',
+                'frases-target-select': 'frasesTarget',
+                'quadro-target-select': 'quadroTarget'
+            };
+            
+            Object.entries(targetSelects).forEach(([selectId, stateKey]) => {
+                const el = document.getElementById(selectId);
+                if (el && saved[stateKey]) {
+                    el.value = saved[stateKey];
+                }
+            });
+            
+            // Renderiza placar
+            renderRoundScoreboard(saved.roundCompleted);
+            
+            // Sync entre abas
+            onStorageChange((newState) => {
+                renderRoundScoreboard(newState.roundCompleted);
+            });
+        });
 
-        function selectAvatar(emoji) {
-            selectedAvatar = emoji;
-            renderAvatarSelector();
-            savePlayerProfile();
-        }
-
-        function loadPlayerProfile() {
-            const data = getSavedData();
-            if (data.name && data.name.trim() !== '' && data.name.trim() !== 'Visitante') {
-                document.getElementById('global-player-name').value = data.name;
-            }
-            selectedAvatar = data.avatar || DEFAULT_AVATAR;
-            renderAvatarSelector();
-
-            if (data.silabasTarget) {
-                document.getElementById('silabas-target-select').value = data.silabasTarget;
-            }
-            if (data.letraInicialTarget) {
-                document.getElementById('letra-target-select').value = data.letraInicialTarget;
-            }
-            if (data.completarLetrasTarget) {
-                document.getElementById('completar-target-select').value = data.completarLetrasTarget;
-            }
-            if (data.frasesTarget) {
-                document.getElementById('frases-target-select').value = data.frasesTarget;
-            }
-            if (data.quadroTarget) {
-                document.getElementById('quadro-target-select').value = data.quadroTarget;
-            }
-            renderRoundScoreboard(data.roundCompleted);
+        function getDefaultRoundCompleted() {
+            return {
+                silabas: false,
+                letraInicial: false,
+                completarLetras: false,
+                frases: false,
+                quadro: false
+            };
         }
 
         function savePlayerProfile() {
@@ -426,9 +440,9 @@
             const quadroTarget = parseInt(document.getElementById('quadro-target-select').value, 10);
             
             try {
-                const data = getSavedData();
+                const data = loadState();
                 data.name = nameInput;
-                data.avatar = selectedAvatar;
+                data.avatar = avatarPicker?.getAvatar() || DEFAULT_AVATAR;
                 data.silabasTarget = silabasTarget;
                 data.letraInicialTarget = letraTarget;
                 data.completarLetrasTarget = completarTarget;
@@ -437,7 +451,7 @@
                 if (!data.roundCompleted) {
                     data.roundCompleted = getDefaultRoundCompleted();
                 }
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                saveState(data);
             } catch (e) {
                 console.error("Erro ao gravar no armazenamento local.", e);
             }
@@ -447,8 +461,11 @@
             savePlayerProfile();
         }
 
-        window.addEventListener('load', loadPlayerProfile);
-        window.addEventListener('pageshow', loadPlayerProfile);
+        // Expondo funções globais para onclick inline
+        window.resetRoundScoreboard = resetRoundScoreboard;
+        window.savePlayerProfile = savePlayerProfile;
+        window.validateNavigation = validateNavigation;
+        window.selectAvatar = (emoji) => avatarPicker?.setAvatar(emoji);
     </script>
 </body>
 </html>
