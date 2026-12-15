@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silabando - Montar Palavras</title>
+    <base href="/silabando/">
     
     <!-- Estilos globais -->
-    <link rel="stylesheet" href="styles/tokens.css">
-    <link rel="stylesheet" href="styles/global.css">
-    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="/silabando/styles/tokens.css">
+    <link rel="stylesheet" href="/silabando/styles/global.css">
+    <link rel="stylesheet" href="/silabando/styles/components.css">
     
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -223,7 +224,7 @@
 
     <!-- MÓDULO PRINCIPAL (ES Module) -->
     <script type="module">
-        import { init } from './modules/silabas.js';
+        import { init } from '/silabando/modules/silabas.js';
         
         document.addEventListener('DOMContentLoaded', () => {
             // Inicializa ícones Lucide

@@ -4,13 +4,13 @@
  * Ordena palavras para formar frase que descreve a cena
  */
 
-import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '../core/storage.js';
-import { playSuccessSound, playErrorSound } from '../core/audio.js';
-import { speakWord, cancelSpeech } from '../core/speech.js';
-import { createRocket } from '../components/Rocket.js';
-import { createHearts } from '../components/Hearts.js';
-import { createWordBank } from '../components/WordBank.js';
-import { createSlotGrid } from '../components/SlotGrid.js';
+import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '/silabando/core/storage.js';
+import { playSuccessSound, playErrorSound } from '/silabando/core/audio.js';
+import { speakWord, cancelSpeech } from '/silabando/core/speech.js';
+import { createRocket } from '/silabando/components/Rocket.js';
+import { createHearts } from '/silabando/components/Hearts.js';
+import { createWordBank } from '/silabando/components/WordBank.js';
+import { createSlotGrid } from '/silabando/components/SlotGrid.js';
 
 const DEFAULT_TARGET = 5;
 

@@ -8,14 +8,14 @@ import {
     obterPalavrasPorNivel, 
     obterDistratoresPorNivel, 
     obterDicionarioPalavras 
-} from '../data/words.js';
-import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '../core/storage.js';
-import { playSuccessSound, playErrorSound, playClickSound } from '../core/audio.js';
-import { speakWord, speakSyllable, cancelSpeech } from '../core/speech.js';
-import { createRocket } from '../components/Rocket.js';
-import { createHearts } from '../components/Hearts.js';
-import { createWordBank } from '../components/WordBank.js';
-import { createSlotGrid } from '../components/SlotGrid.js';
+} from '/silabando/data/words.js';
+import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '/silabando/core/storage.js';
+import { playSuccessSound, playErrorSound, playClickSound } from '/silabando/core/audio.js';
+import { speakWord, speakSyllable, cancelSpeech } from '/silabando/core/speech.js';
+import { createRocket } from '/silabando/components/Rocket.js';
+import { createHearts } from '/silabando/components/Hearts.js';
+import { createWordBank } from '/silabando/components/WordBank.js';
+import { createSlotGrid } from '/silabando/components/SlotGrid.js';
 
 /** Estado do módulo */
 let state = {

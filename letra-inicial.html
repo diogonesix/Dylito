@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silabando - Letra Inicial</title>
+    <base href="/silabando/">
     
-    <link rel="stylesheet" href="styles/tokens.css">
-    <link rel="stylesheet" href="styles/global.css">
-    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="/silabando/styles/tokens.css">
+    <link rel="stylesheet" href="/silabando/styles/global.css">
+    <link rel="stylesheet" href="/silabando/styles/components.css">
     
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -142,7 +143,7 @@
     </div>
 
     <script type="module">
-        import { init } from './modules/letra-inicial.js';
+        import { init } from '/silabando/modules/letra-inicial.js';
         
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();

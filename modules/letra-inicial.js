@@ -4,12 +4,12 @@
  * Identifica a letra inicial da palavra ilustrada
  */
 
-import { obterPalavrasPorNivel } from '../data/words.js';
-import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '../core/storage.js';
-import { playSuccessSound, playErrorSound } from '../core/audio.js';
-import { speakWord, cancelSpeech } from '../core/speech.js';
-import { createRocket } from '../components/Rocket.js';
-import { createHearts } from '../components/Hearts.js';
+import { obterPalavrasPorNivel } from '/silabando/data/words.js';
+import { loadState, saveState, incrementScore, markModuleCompleted, onStorageChange } from '/silabando/core/storage.js';
+import { playSuccessSound, playErrorSound } from '/silabando/core/audio.js';
+import { speakWord, cancelSpeech } from '/silabando/core/speech.js';
+import { createRocket } from '/silabando/components/Rocket.js';
+import { createHearts } from '/silabando/components/Hearts.js';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const DEFAULT_TARGET = 10;
