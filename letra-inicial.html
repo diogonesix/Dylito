@@ -205,6 +205,7 @@
         const DEFAULT_NAME = 'Visitante';
         const DEFAULT_AVATAR = '🦁';
         const DEFAULT_TARGET = 10;
+        const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
         let countdownInterval;
         let sharedAudioCtx = null;
 
@@ -258,12 +259,12 @@
             document.getElementById('player-name-display').innerText = displayLabel;
             document.getElementById('rocket-target-desktop').innerText = state.targetScore;
             document.getElementById('rocket-target-mobile').innerText = state.targetScore;
-                document.getElementById('target-counter-mobile').innerText = state.targetScore;
+            document.getElementById('target-counter-mobile').innerText = state.targetScore;
 
-                savePlayerProfile();
-                updateProgressVisual();
-                setupDropZone();
-                loadRandomWord();
+            savePlayerProfile();
+            updateProgressVisual();
+            setupDropZone();
+            loadRandomWord();
         }
 
         function savePlayerProfile() {
@@ -369,6 +370,7 @@
 
         // --- LÓGICA DO JOGO ---
         function resetGame() {
+            clearInterval(countdownInterval);
             state.currentScore = 0;
             savePlayerProfile();
             document.getElementById('victory-screen').classList.add('hidden');
@@ -504,6 +506,7 @@
         }
 
         function startCountdown(seconds) {
+            clearInterval(countdownInterval);
             let left = seconds;
             const infoEl = document.getElementById('options-container');
             const updateMsg = () => {
