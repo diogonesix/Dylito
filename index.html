@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silabando - Portal de Alfabetização</title>
-    <base href="/silabando/">
+    <base href="/Silabando/">
     
     <!-- Estilos globais compartilhados -->
-    <link rel="stylesheet" href="/silabando/styles/tokens.css">
-    <link rel="stylesheet" href="/silabando/styles/global.css">
-    <link rel="stylesheet" href="/silabando/styles/components.css">
+    <link rel="stylesheet" href="/Silabando/styles/tokens.css">
+    <link rel="stylesheet" href="/Silabando/styles/global.css">
+    <link rel="stylesheet" href="/Silabando/styles/components.css">
     
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -245,8 +245,8 @@
     </footer>
 
     <script type="module">
-        import { loadState, saveState, onStorageChange } from '/silabando/core/storage.js';
-        import { createAvatarPicker } from '/silabando/components/AvatarPicker.js';
+        import { loadState, saveState, onStorageChange } from '/Silabando/core/storage.js';
+        import { createAvatarPicker } from '/Silabando/components/AvatarPicker.js';
         
         lucide.createIcons();
         
@@ -421,16 +421,6 @@
                 renderRoundScoreboard(newState.roundCompleted);
             });
         });
-
-        function getDefaultRoundCompleted() {
-            return {
-                silabas: false,
-                letraInicial: false,
-                completarLetras: false,
-                frases: false,
-                quadro: false
-            };
-        }
 
         function savePlayerProfile() {
             const nameInput = document.getElementById('global-player-name').value.trim();
