@@ -312,11 +312,11 @@
             shakeError: false
         };
 
-        // --- INICIALIZAÇÃO DIRETA VIA LOCALSTORAGE ---
         function getPlayerDisplayLabel() {
             return `${state.playerAvatar} ${state.playerName}`;
         }
 
+        // --- INICIALIZAÇÃO DIRETA VIA LOCALSTORAGE ---
         function initGame() {
             let data = {};
             try {
@@ -343,9 +343,9 @@
             document.getElementById('rocket-target-desktop').innerText = state.targetScore;
             document.getElementById('rocket-target-mobile').innerText = state.targetScore;
 
-                savePlayerProfile();
-                updateRocketVisual();
-                announceAria(`Atividade pronta para ${state.playerName}. Escolha o nível das palavras.`);
+            savePlayerProfile();
+            updateRocketVisual();
+            announceAria(`Atividade pronta para ${state.playerName}. Escolha o nível das palavras.`);
         }
 
         function savePlayerProfile() {
@@ -472,6 +472,7 @@
 
         // --- LÓGICA DO JOGO ---
         function resetGame() {
+            clearInterval(countdownInterval);
             state.currentScore = 0;
             savePlayerProfile();
             document.getElementById('victory-screen').classList.add('hidden');
@@ -657,8 +658,21 @@
             render();
             
             const utterance = speakText(formedWord, 0.7);
-            
+            let validated = false;
+            let fallbackTimer = null;
+
             const validate = () => {
+                if (validated) return;
+                validated = true;
+                if (fallbackTimer) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                if (utterance) {
+                    utterance.onend = null;
+                    utterance.onerror = null;
+                }
+
                 if (formedWord.toLowerCase() === state.currentWord.replace(/\s+/g, '')) {
                     handleWin();
                 } else {
@@ -667,14 +681,16 @@
             };
 
             if (utterance) {
-                const fallback = setTimeout(validate, 2500);
-                utterance.onend = () => { clearTimeout(fallback); validate(); };
+                fallbackTimer = setTimeout(validate, 2500);
+                utterance.onend = validate;
+                utterance.onerror = validate;
             } else {
                 validate();
             }
         }
 
         function handleWin() {
+            if (state.isSuccess) return;
             state.isCooldown = false;
             state.isSuccess = true;
             playSuccessSound();
@@ -734,6 +750,7 @@
         }
 
         function startCountdown(seconds) {
+            clearInterval(countdownInterval);
             let left = seconds;
             renderBankMessage(`Próxima em ${left}s...`, state.isSuccess);
             countdownInterval = setInterval(() => {
@@ -749,11 +766,14 @@
 
         // --- RENDERIZAÇÃO DOM ---
         function renderIdeas() {
-            const ideasHtml = getActiveWordsList().slice(0, 6).map(data => { const word = data.word; return `
-                <button onclick="loadWord('${word}')" class="bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-sm border border-gray-200 text-xs font-semibold hover:border-orange-300 hover:text-orange-600 transition-colors flex items-center gap-1.5 active:scale-95">
-                    <span class="text-sm sm:text-base leading-none">${data.emoji}</span> ${word}
-                </button>
-            `; }).join('');
+            const ideasHtml = getActiveWordsList().slice(0, 6).map(data => {
+                const word = data.word;
+                return `
+                    <button onclick="loadWord('${word}')" class="bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-sm border border-gray-200 text-xs font-semibold hover:border-orange-300 hover:text-orange-600 transition-colors flex items-center gap-1.5 active:scale-95">
+                        <span class="text-sm sm:text-base leading-none">${data.emoji}</span> ${word}
+                    </button>
+                `;
+            }).join('');
             document.getElementById('ideas-container').innerHTML = `
                 <span class="text-[10px] font-bold text-gray-400 flex items-center gap-1"><i data-lucide="lightbulb" class="w-3 h-3"></i> IDEIAS:</span>
                 ${ideasHtml}
