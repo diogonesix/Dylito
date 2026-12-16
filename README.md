@@ -6,8 +6,6 @@
 
 O **Silabando** é uma plataforma educativa interativa de alfabetização em português, composta por **5 módulos de atividades** integrados por um **sistema centralizado de gerenciamento de estado** (localStorage) e um **banco de palavras pedagógico** estruturado em 3 níveis de complexidade.
 
-Acesse em **https://diogonesix.github.io/Silabando/**
-
 ---
 
 ## Arquitetura do Sistema

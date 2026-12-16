@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Silabando - Letra Inicial</title>
+    <title>Dylito - Letra Inicial | Aprender Brincando</title>
+    <meta name="theme-color" content="#f97316">
+    <link rel="icon" type="image/png" href="./icon-192.png">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -101,7 +103,7 @@
 
             <div class="flex flex-col items-center text-center">
                 <div class="bg-indigo-50 text-indigo-600 uppercase tracking-widest text-[9px] sm:text-[10px] font-bold px-3 py-1 rounded-full mb-1 shadow-sm border border-indigo-100">
-                    Letra Inicial • <span id="header-player-name" class="font-extrabold">Jogador</span>
+                    Dylito • Letra Inicial • <span id="header-player-name" class="font-extrabold">Jogador</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-800 tracking-tight mb-0">Qual é a primeira letra?</h1>
             </div>
@@ -259,12 +261,12 @@
             document.getElementById('player-name-display').innerText = displayLabel;
             document.getElementById('rocket-target-desktop').innerText = state.targetScore;
             document.getElementById('rocket-target-mobile').innerText = state.targetScore;
-            document.getElementById('target-counter-mobile').innerText = state.targetScore;
+                document.getElementById('target-counter-mobile').innerText = state.targetScore;
 
-            savePlayerProfile();
-            updateProgressVisual();
-            setupDropZone();
-            loadRandomWord();
+                savePlayerProfile();
+                updateProgressVisual();
+                setupDropZone();
+                loadRandomWord();
         }
 
         function savePlayerProfile() {

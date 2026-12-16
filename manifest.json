@@ -1,7 +1,7 @@
 {
-  "name": "Silabando - Alfabetização Interativa",
-  "short_name": "Silabando",
-  "description": "Plataforma educacional de alfabetização com atividades de sílabas, letras e frases.",
+  "name": "Dylito - Aprender Brincando",
+  "short_name": "Dylito",
+  "description": "Plataforma educacional interativa de alfabetização e aprendizagem infantil.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
