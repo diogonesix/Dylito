@@ -8,6 +8,10 @@ O **Silabando** é uma plataforma educativa interativa de alfabetização em por
 
 ---
 
+Acesse em https://diogonesix.github.io/Dylito/
+
+---
+
 ## Arquitetura do Sistema
 
 ### 1. **Ponto de Entrada: `index.html` (Menu Principal)**
