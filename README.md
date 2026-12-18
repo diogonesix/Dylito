@@ -1,10 +1,8 @@
-# Silabando - Vamos aprender a ler.
-
-# Análise do Sistema "Silabando" - Portal de Alfabetização
+# Dylito - Aprender brincando.
 
 ## Visão Geral
 
-O **Silabando** é uma plataforma educativa interativa de alfabetização em português, composta por **6 módulos de atividades** integrados por um **sistema centralizado de gerenciamento de estado** (localStorage) e um **banco de palavras pedagógico** estruturado em 3 níveis de complexidade.
+O **Dylito** é uma plataforma educativa interativa de alfabetização em português, composta por **6 módulos de atividades** integrados por um **sistema centralizado de gerenciamento de estado** (localStorage) e um **banco de palavras pedagógico** estruturado em 3 níveis de complexidade.
 
 ---
 
