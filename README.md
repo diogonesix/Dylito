@@ -4,18 +4,14 @@
 
 ## Visão Geral
 
-O **Silabando** é uma plataforma educativa interativa de alfabetização em português, composta por **5 módulos de atividades** integrados por um **sistema centralizado de gerenciamento de estado** (localStorage) e um **banco de palavras pedagógico** estruturado em 3 níveis de complexidade.
-
----
-
-Acesse em https://diogonesix.github.io/Dylito/
+O **Silabando** é uma plataforma educativa interativa de alfabetização em português, composta por **6 módulos de atividades** integrados por um **sistema centralizado de gerenciamento de estado** (localStorage) e um **banco de palavras pedagógico** estruturado em 3 níveis de complexidade.
 
 ---
 
 ## Arquitetura do Sistema
 
 ### 1. **Ponto de Entrada: `index.html` (Menu Principal)**
-- Dashboard central com 5 cards de atividades
+- Dashboard central com 6 cards de atividades
 - Seletor de avatar (6 opções) e campo de nome do jogador
 - Placar da rodada com barras de progresso e "pílulas" de status por módulo
 - Metas configuráveis por módulo (salvas no localStorage)
@@ -38,7 +34,7 @@ Contém **360 palavras** organizadas em 3 níveis pedagógicos:
 
 ---
 
-## Os 5 Módulos de Atividades
+## Os 6 Módulos de Atividades
 
 ### 🧩 **Módulo 1: Montar Palavras** (`silabas.html`)
 **Objetivo:** Organizar sílabas embaralhadas para formar a palavra da imagem.
@@ -87,7 +83,23 @@ Contém **360 palavras** organizadas em 3 níveis pedagógicos:
 
 ---
 
-### 📝 **Módulo 4: Formar Frases** (`frases.html`)
+### 🔎 **Módulo 4: Caça-sílabas** (`caca-silabas.html`)
+**Objetivo:** Encontrar todas as ocorrências de uma sílaba-alvo num quadro de sílabas embaralhadas.
+
+**Mecânica:**
+- 4 níveis de dificuldade configuráveis: Nível 1 (3×3, 3 alvos, sílabas canônicas), Nível 2 (4×3, 4 alvos, sílabas complexas), Nível 3 (4×4, 5 alvos, irregularidades), Revisão Geral (4×3, misto)
+- Exibe sílaba-alvo em destaque + palavra de referência com emoji + áudio
+- Grade de sílabas (alvos + distratoras); distratoras incluem pares de confusão ortográfica (ex: xa/cha, ge/je, sa/za) e sílabas com mesma inicial/vogal
+- Clique/touch nas sílabas alvo → feedback imediato (som + visual); erro: -1 coração (3 vidas), shake, volta ao estado default
+- Botão "Dica" destaca uma sílaba alvo restante + áudio
+- Ao encontrar todas: confetti + pontua + foguete avança
+- **Meta:** 5/10/15/20 quadros completos
+
+**Recursos:** Web Speech API (fala sílaba/palavra), AudioContext (sons), Canvas Confetti, 4 níveis pedagógicos com distratores inteligentes baseados em pares de confusão
+
+---
+
+### 📝 **Módulo 5: Formar Frases** (`frases.html`)
 **Objetivo:** Ordenar palavras para formar frase que descreve a cena.
 
 **Mecânica:**
@@ -101,7 +113,7 @@ Contém **360 palavras** organizadas em 3 níveis pedagógicos:
 
 ---
 
-### 📋 **Módulo 5: Quadro de Palavras** (`quadro-silabas.html`)
+### 📋 **Módulo 6: Quadro de Palavras** (`quadro-silabas.html`)
 **Objetivo:** Completar **5 palavras simultâneas** num quadro.
 
 **Mecânica:**
@@ -129,6 +141,7 @@ Contém **360 palavras** organizadas em 3 níveis pedagógicos:
     silabas: true,
     letraInicial: false,
     completarLetras: false,
+    cacaSilabas: false,
     frases: false,
     quadro: false
   },
@@ -136,6 +149,7 @@ Contém **360 palavras** organizadas em 3 níveis pedagógicos:
   silabasScore: 7, silabasTarget: 10, silabasLevel: 2,
   letraInicialScore: 3, letraInicialTarget: 10,
   completarLetrasScore: 5, completarLetrasTarget: 10,
+  cacaSilabasScore: 3, cacaSilabasTarget: 5,
   frasesScore: 2, frasesTarget: 5,
   quadroScore: 1, quadroTarget: 5
 }
@@ -173,7 +187,7 @@ Contém **360 palavras** organizadas em 3 níveis pedagógicos:
 │                      INDEX.HTML (MENU)                      │
 │  • Escolhe avatar + nome                                    │
 │  • Define metas por módulo                                  │
-│  • Visualiza progresso da rodada (5 pílulas)                │
+│  • Visualiza progresso da rodada (6 pílulas)                │
 └──────────────┬──────────────┬──────────────┬────────────────┘
                │              │              │
      ┌─────────▼──┐   ┌───────▼────┐  ┌─────▼──────┐
@@ -182,11 +196,11 @@ Contém **360 palavras** organizadas em 3 níveis pedagógicos:
      └────────────┘   └────────────┘  └────────────┘
                │              │              │
      ┌─────────▼──┐   ┌───────▼────┐  ┌─────▼──────┐
-     │  FRASES    │   │  QUADRO    │  │  (todos    │
-     │ (sintaxe)  │   │ (sílabas   │  │  usam      │
-     │            │   │  simult.)  │  │  banco     │
-     └────────────┘   └────────────┘  │  central)  │
-               │              │        └────────────┘
+     │ CAÇA-SÍLABAS│   │  FRASES    │  │  QUADRO    │
+     │ (busca síl.)│   │ (sintaxe)  │  │ (sílabas   │
+     │            │   │            │  │  simult.)  │
+     └────────────┘   └────────────┘  └────────────┘
+               │              │              │
                └──────────────┴─────────────┬──────────┘
                                             ▼
                               ┌─────────────────────────┐
